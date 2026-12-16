@@ -68,7 +68,7 @@ const ST={draft:'Nháp',pending:'Chờ duyệt',published:'Đã xuất bản',re
  * - Lấy favicon của website khác: faviconUrl('https://github.com', 128).
  * Ví dụ: const SITE_ICON_URL = faviconUrl('https://www.wikipedia.org', 128);
  */
-const SITE_ICON_URL = '';
+const SITE_ICON_URL = './icon.jpg';
 const faviconUrl=(siteUrl,size=128)=>`https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(siteUrl)}&sz=${size}`;
 const DEFAULT_LOGO='<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2c14e"/><path d="M8 23V10l8 8 8-8v13" fill="none" stroke="#0d1326" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 const LOGO=SITE_ICON_URL
