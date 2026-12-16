@@ -1,23 +1,6 @@
 <!doctype html>
-<script>
-document.getElementById('site-touch-icon').href='icon.jpg';
-const fav=document.getElementById('site-favicon');fav.type='image/jpeg';fav.href='icon.jpg';
-addEventListener('DOMContentLoaded',()=>{
-  const nav=document.getElementById('nav'),app=document.getElementById('app');
-  const tabs=document.createElement('nav');tabs.id='tabs';app.after(tabs);
-  const arrange=()=>{
-    tabs.replaceChildren(...nav.querySelectorAll('[data-v]'));
-    const svg=nav.querySelector('.logo svg');
-    if(svg){const i=new Image(28,28);i.style.borderRadius='7px';i.onerror=()=>i.replaceWith(svg);i.src='icon.jpg';svg.replaceWith(i)}
-  };
-  new MutationObserver(m=>{if(m.some(x=>x.addedNodes.length))arrange()}).observe(nav,{childList:true});
-  new MutationObserver(()=>app.querySelector('#u')?.setAttribute('autocapitalize','none')).observe(app,{childList:true});
-  if(nav.children.length)arrange();
-  app.querySelector('#u')?.setAttribute('autocapitalize','none');
-});
-</script>
 <html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
 <title>Mstudyh</title>
 <!-- Favicon mặc định của Mstudyh; có thể thay href bằng URL icon riêng -->
 <link id="site-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f2c14e'/%3E%3Cpath d='M8 23V10l8 8 8-8v13' fill='none' stroke='%230d1326' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -27,6 +10,20 @@ addEventListener('DOMContentLoaded',()=>{
 <style>
 :root{--ink:#0d1326;--panel:#151d38;--line:#26325a;--chalk:#f1ede2;--mut:#98a2c7;--gold:#f2c14e;--ok:#3ecf8e;--no:#ff6b81}
 *{box-sizing:border-box}
+/* Khóa zoom khi thao tác trên điện thoại */
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  touch-action: pan-x pan-y;
+}
+
+/* Tránh double-tap zoom trên các nút */
+button, a, .opt, input[type="radio"], input[type="checkbox"] {
+  touch-action: manipulation;
+}
 body{margin:0;background:var(--ink);color:var(--chalk);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
 nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav .logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;margin-right:auto}
