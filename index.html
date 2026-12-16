@@ -1,5 +1,21 @@
 <!doctype html>
-
+<script>
+document.getElementById('site-touch-icon').href='icon.jpg';
+const fav=document.getElementById('site-favicon');fav.type='image/jpeg';fav.href='icon.jpg';
+addEventListener('DOMContentLoaded',()=>{
+  const nav=document.getElementById('nav'),app=document.getElementById('app');
+  const tabs=document.createElement('nav');tabs.id='tabs';app.after(tabs);
+  const arrange=()=>{
+    tabs.replaceChildren(...nav.querySelectorAll('[data-v]'));
+    const svg=nav.querySelector('.logo svg');
+    if(svg){const i=new Image(28,28);i.style.borderRadius='7px';i.onerror=()=>i.replaceWith(svg);i.src='icon.jpg';svg.replaceWith(i)}
+  };
+  new MutationObserver(m=>{if(m.some(x=>x.addedNodes.length))arrange()}).observe(nav,{childList:true});
+  new MutationObserver(()=>app.querySelector('#u')?.setAttribute('autocapitalize','none')).observe(app,{childList:true});
+  if(nav.children.length)arrange();
+  app.querySelector('#u')?.setAttribute('autocapitalize','none');
+});
+</script>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mstudyh</title>
