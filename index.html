@@ -1,4 +1,54 @@
 <!doctype html>
+
+<!-- ===== Mstudyh: web app iOS ===== -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mstudyh">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#151d38">
+<style>
+html,body{height:100%;overflow:hidden}
+html{-webkit-text-size-adjust:100%;color-scheme:dark;background:var(--panel)}
+body{display:flex;flex-direction:column}
+#nav{position:static;flex-wrap:nowrap;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left))}
+#nav .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13px}
+#tabs{order:1;position:static;justify-content:center;flex-wrap:nowrap}
+#tabs:empty{display:none}
+main{order:2;flex:1;min-height:0;width:100%;max-width:none;overflow-y:auto;overscroll-behavior:contain;padding:16px max(16px,env(safe-area-inset-right),calc((100% - 828px)/2)) 24px max(16px,env(safe-area-inset-left),calc((100% - 828px)/2))}
+button,input,select{min-height:44px}
+input[type=radio],input[type=checkbox]{min-height:0;width:22px;height:22px}
+button.chip{min-height:32px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button:active{opacity:.7}
+@media (hover:none){button:hover{transform:none;filter:none}}
+mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+audio{width:100%}
+@media (max-width:699px){
+  #tabs{order:3;gap:2px;overflow-x:auto;border:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  #tabs button{flex:1 0 auto;background:none;color:var(--mut);font-size:12px;padding:4px 8px}
+  #tabs button.on{background:var(--line);color:var(--gold)}
+  .row>input[id],.row>select{flex:1 1 100%}
+  body:has(input:not([type=radio],[type=checkbox]):focus,textarea:focus) #tabs{display:none}
+}
+</style>
+<script>
+document.getElementById('site-touch-icon').href='icon.jpg';
+const fav=document.getElementById('site-favicon');fav.type='image/jpeg';fav.href='icon.jpg';
+addEventListener('DOMContentLoaded',()=>{
+  const nav=document.getElementById('nav'),app=document.getElementById('app');
+  const tabs=document.createElement('nav');tabs.id='tabs';app.after(tabs);
+  const arrange=()=>{
+    tabs.replaceChildren(...nav.querySelectorAll('[data-v]'));
+    const svg=nav.querySelector('.logo svg');
+    if(svg){const i=new Image(28,28);i.style.borderRadius='7px';i.onerror=()=>i.replaceWith(svg);i.src='icon.jpg';svg.replaceWith(i)}
+  };
+  new MutationObserver(m=>{if(m.some(x=>x.addedNodes.length))arrange()}).observe(nav,{childList:true});
+  new MutationObserver(()=>app.querySelector('#u')?.setAttribute('autocapitalize','none')).observe(app,{childList:true});
+  if(nav.children.length)arrange();
+  app.querySelector('#u')?.setAttribute('autocapitalize','none');
+});
+</script>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mstudyh</title>
