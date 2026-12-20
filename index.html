@@ -163,8 +163,8 @@ async function lesson(id,back){
   $('#bk').onclick=()=>run(back||home);
 }
 
-/* Lần đầu = chính thức (không hiện đáp án từng câu, tính xếp hạng). Từ lần sau = luyện tập (hiện đáp án, không tính điểm).
-   Chế độ chính thức KHÔNG gọi check_answer: chỉ ghi nhận đáp án, nộp một lần ở cuối bằng submit_attempt. */
+/* Lần đầu = chính thức (tính xếp hạng). Từ lần sau = luyện tập (không tính điểm).
+   Cả hai chế độ đều hiện đáp án từng câu qua check_answer, rồi nộp một lần ở cuối bằng submit_attempt. */
 async function practice(lid){
   const[{data:qs},{data:at}]=await Promise.all([
     X(sb.from('questions').select('id,content,type,options').eq('lesson_id',lid).order('id')),
@@ -199,11 +199,11 @@ async function practice(lid){
   const step=()=>{
     if(i>=Q.length)return finish();
     const q=Q[i],sa=q.type==='short_answer',multi=q.type==='multiple_choice',last=i+1>=Q.length;
-    show(`<div class="card"><p class="mut">${off?'Làm chính thức (một lần, tính xếp hạng, đáp án hiện sau khi nộp bài)':'Luyện tập (không tính xếp hạng)'} · Câu ${i+1}/${Q.length}${multi?' · chọn nhiều đáp án':''}</p>
+    show(`<div class="card"><p class="mut">${off?'Làm chính thức (một lần, tính xếp hạng)':'Luyện tập (không tính xếp hạng)'} · Câu ${i+1}/${Q.length}${multi?' · chọn nhiều đáp án':''}</p>
       <h3>${esc(q.content)}</h3>
       ${sa?'<input id="sa" maxlength="200" placeholder="Nhập câu trả lời" style="width:100%">':`<div>${q.options.map(o=>`<button class="opt" data-id="${esc(o.id)}">${esc(o.text)}</button>`).join('')}</div>`}
       <p id="fb" aria-live="polite"></p>
-      <button id="ck">${off?(last?'Nộp bài':'Câu tiếp theo'):'Kiểm tra đáp án'}</button></div>`);
+      <button id="ck">Kiểm tra đáp án</button></div>`);
     $$('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;
       if(multi)b.classList.toggle('sel');
       else{$$('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
@@ -213,10 +213,7 @@ async function practice(lid){
       const chosen=sa?[$('#sa').value.trim()].filter(Boolean):[...$$('.opt.sel')].map(b=>b.dataset.id);
       if(!chosen.length)return err(sa?'Hãy nhập câu trả lời trước.':'Hãy chọn ít nhất một đáp án.');
 
-      /* Chính thức: chỉ ghi nhận đáp án, KHÔNG gọi check_answer */
-      if(off){ans[q.id]=chosen;i++;return step()}
-
-      /* Luyện tập: kiểm tra từng câu như cũ */
+      /* Mọi chế độ đều kiểm tra từng câu bằng check_answer */
       bt.disabled=true;
       try{
         const{data:r}=await X(sb.rpc('check_answer',{qid:q.id,chosen}));
