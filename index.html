@@ -163,7 +163,8 @@ async function lesson(id,back){
   $('#bk').onclick=()=>run(back||home);
 }
 
-/* Lần đầu = chính thức (không hiện đáp án từng câu, tính xếp hạng). Từ lần sau = luyện tập (hiện đáp án, không tính điểm). */
+/* Lần đầu = CHÍNH THỨC: không gọi check_answer, không hiện đáp án từng câu, chỉ gom câu trả lời rồi nộp một lần (tính xếp hạng).
+   Từ lần sau = LUYỆN TẬP: gọi check_answer, hiện đáp án từng câu, không tính điểm xếp hạng. */
 async function practice(lid){
   const[{data:qs},{data:at}]=await Promise.all([
     X(sb.from('questions').select('id,content,type,options').eq('lesson_id',lid).order('id')),
@@ -171,19 +172,29 @@ async function practice(lid){
   ]);
   if(!qs.length)throw Error('Bài này chưa có câu hỏi');
   const off=!at.length,Q=shuffle(qs).map(q=>({...q,options:shuffle(q.options||[])})),ans={},t0=Date.now();
+  let i=0,busy=false;
   const txt=(q,a)=>q.type==='short_answer'
     ?a.join(' / ')
     :q.options.filter(o=>a.map(String).includes(String(o.id))).map(o=>o.text).join(' / ');
   const finish=async()=>{
-    const{data:r}=await X(sb.rpc('submit_attempt',{lid,ans,secs:Math.round((Date.now()-t0)/1000)}));
-    const rv=Object.fromEntries((r.review||[]).map(x=>[x.id,x]));
-    show(`<div class="card"><h2>Kết quả: ${r.score} điểm</h2>
-      <p>Đúng ${r.correct}/${r.total} câu. ${r.official?'Đây là lần làm chính thức, đã tính vào xếp hạng.':'Lần luyện tập, không tính điểm xếp hạng.'}</p>
-      ${Q.map((q,k)=>{const v=rv[q.id]||{};return `<div class="card"><p><b>Câu ${k+1}: ${v.correct?'Đúng':'Sai'}.</b> ${esc(q.content)}</p>
-      ${!v.correct?`<p><b>Đáp án:</b> ${esc(txt(q,v.answers||[]))}</p>`:''}
-      ${v.explanation?`<p class="mut">${esc(v.explanation)}</p>`:''}</div>`}).join('')}
-      <button id="bk">Về danh sách bài học</button></div>`);
-    $('#bk').onclick=()=>run(home);
+    if(busy)return;busy=true;
+    show('<p class="mut">Đang nộp bài…</p>');
+    try{
+      const{data:r}=await X(sb.rpc('submit_attempt',{lid,ans,secs:Math.round((Date.now()-t0)/1000)}));
+      const rv=Object.fromEntries((r.review||[]).map(x=>[x.id,x]));
+      show(`<div class="card"><h2>Kết quả: ${r.score} điểm</h2>
+        <p>Đúng ${r.correct}/${r.total} câu. ${r.official?'Đây là lần làm chính thức, đã tính vào xếp hạng.':'Lần luyện tập, không tính điểm xếp hạng.'}</p>
+        ${Q.map((q,k)=>{const v=rv[q.id]||{};return `<div class="card"><p><b>Câu ${k+1}: ${v.correct?'Đúng':'Sai'}.</b> ${esc(q.content)}</p>
+        ${!v.correct?`<p><b>Đáp án:</b> ${esc(txt(q,v.answers||[]))}</p>`:''}
+        ${v.explanation?`<p class="mut">${esc(v.explanation)}</p>`:''}</div>`}).join('')}
+        <button id="bk">Về danh sách bài học</button></div>`);
+      $('#bk').onclick=()=>run(home);
+    }catch(e){
+      /* Giữ nguyên câu trả lời để học sinh nộp lại, không bắt làm lại từ đầu */
+      busy=false;
+      show(`<div class="card"><p class="bad">${esc(e?.message||e)}</p><p class="mut">Câu trả lời của bạn vẫn được giữ. Hãy kiểm tra mạng rồi nộp lại.</p><p class="row"><button id="rs">Nộp lại</button><button class="g" id="hm2">Về danh sách bài học</button></p></div>`);
+      $('#rs').onclick=finish;$('#hm2').onclick=()=>run(home);
+    }
   };
   const step=()=>{
     if(i>=Q.length)return finish();
@@ -191,7 +202,7 @@ async function practice(lid){
     show(`<div class="card"><p class="mut">${off?'Làm chính thức (một lần, tính xếp hạng)':'Luyện tập (không tính xếp hạng)'} · Câu ${i+1}/${Q.length}${multi?' · chọn nhiều đáp án':''}</p>
       <h3>${esc(q.content)}</h3>
       ${sa?'<input id="sa" maxlength="200" placeholder="Nhập câu trả lời" style="width:100%">':`<div>${q.options.map(o=>`<button class="opt" data-id="${esc(o.id)}">${esc(o.text)}</button>`).join('')}</div>`}
-      <p id="fb" aria-live="polite"></p><button id="ck">Kiểm tra đáp án</button></div>`);
+      <p id="fb" aria-live="polite"></p>${off?'<p class="mut">Đáp án sẽ hiện sau khi bạn nộp bài.</p>':''}<button id="ck">${off?(last?'Nộp bài':'Câu tiếp theo'):'Kiểm tra đáp án'}</button></div>`);
     $$('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;
       if(multi)b.classList.toggle('sel');
       else{$$('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
@@ -200,6 +211,8 @@ async function practice(lid){
       const bt=$('#ck');
       const chosen=sa?[$('#sa').value.trim()].filter(Boolean):[...$$('.opt.sel')].map(b=>b.dataset.id);
       if(!chosen.length)return err(sa?'Hãy nhập câu trả lời trước.':'Hãy chọn ít nhất một đáp án.');
+      /* Chế độ chính thức: chỉ lưu đáp án rồi sang câu tiếp, KHÔNG gọi check_answer */
+      if(off){ans[q.id]=chosen;i++;return step()}
       bt.disabled=true;
       try{
         const{data:r}=await X(sb.rpc('check_answer',{qid:q.id,chosen}));
@@ -221,7 +234,6 @@ async function practice(lid){
       }catch(e){bt.disabled=false;err(e)}
     };
   };
-  let i=0;
   step();
 }
 
